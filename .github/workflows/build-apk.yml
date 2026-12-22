@@ -4,6 +4,7 @@ on: workflow_dispatch: push: branches: \[ main \]
 
 jobs: build: runs-on: ubuntu-latest steps: - name: Checkout repository uses: actions/checkout@v4
 
+```
   - name: Setup Node.js
     uses: actions/setup-node@v4
     with:
@@ -26,7 +27,7 @@ jobs: build: runs-on: ubuntu-latest steps: - name: Checkout repository uses: act
     run: |
       npm init -y
       npm install @capacitor/core @capacitor/cli @capacitor/android
-      npx cap init "تفادى العوايق" "com.dhomy.tafada" --web-dir=www
+      npx cap init "Tafada" "com.dhomy.tafada" --web-dir=www
       npx cap add android
       npx cap copy android
 
@@ -57,3 +58,4 @@ jobs: build: runs-on: ubuntu-latest steps: - name: Checkout repository uses: act
     with:
       name: tafada-apk
       path: android/app/build/outputs/apk/debug/app-debug.apk
+```
