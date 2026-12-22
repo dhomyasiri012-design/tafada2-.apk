@@ -1,0 +1,67 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          if [ -f "index.html" ]; then
+            cp index.html www/index.html
+          fi
+
+      - name: Init Capacitor and Android project
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "تفادى العوايق" "com.dhomy.tafada" --web-dir=www
+          npx cap add android
+          npx cap copy android
+
+      - name: Set landscape orientation
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            python3 -c '
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p).read()
+          if "android:screenOrientation" in s:
+              import re
+              s = re.sub(r"android:screenOrientation=\"[^\"]*\"", "android:screenOrientation=\"landscape\"", s)
+          else:
+              s = s.replace("<activity ", "<activity android:screenOrientation=\"landscape\" ", 1)
+          open(p, "w").write(s)
+          '
+          fi
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tafada-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
