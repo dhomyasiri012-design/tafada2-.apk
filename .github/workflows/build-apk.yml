@@ -1,6 +1,6 @@
 name: Build Android APK
 
-on: workflow_dispatch: push: branches: \[ main \]
+on: workflow_dispatch: push: branches: - main
 
 jobs: build: runs-on: ubuntu-latest steps: - name: Checkout repository uses: actions/checkout@v4
 
@@ -35,16 +35,16 @@ jobs: build: runs-on: ubuntu-latest steps: - name: Checkout repository uses: act
     run: |
       MANIFEST="android/app/src/main/AndroidManifest.xml"
       if [ -f "$MANIFEST" ]; then
-        python3 -c '
+        python3 - << 'EOF'
+      import re
       p = "android/app/src/main/AndroidManifest.xml"
-      s = open(p).read()
+      s = open(p, "r", encoding="utf-8").read()
       if "android:screenOrientation" in s:
-          import re
-          s = re.sub(r"android:screenOrientation=\"[^\"]*\"", "android:screenOrientation=\"landscape\"", s)
+          s = re.sub(r'android:screenOrientation="[^"]*"', 'android:screenOrientation="landscape"', s)
       else:
-          s = s.replace("<activity ", "<activity android:screenOrientation=\"landscape\" ", 1)
-      open(p, "w").write(s)
-      '
+          s = s.replace("<activity ", '<activity android:screenOrientation="landscape" ', 1)
+      open(p, "w", encoding="utf-8").write(s)
+      EOF
       fi
 
   - name: Build Debug APK
